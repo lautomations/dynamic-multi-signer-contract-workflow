@@ -1,0 +1,186 @@
+{
+  "name": "Download contracts for today Morning or Sunset",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "contracts-buggy_canarias",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -288,
+        528
+      ],
+      "id": "0d779a9c-7439-4a64-9fed-888036f5558e",
+      "name": "Webhook",
+      "webhookId": "ca4acd58-ce77-425d-8515-be0424ad5110"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"path\": \"/{{$now.format('yyyy-MM-dd')}} {{$now.format('HH') < 16 ? 'Morning':'Sunset'}}\",\n  \"settings\": {\n    \"requested_visibility\": \"public\"\n  }\n}\n\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -64,
+        528
+      ],
+      "id": "33a06849-9e0d-4604-8e6e-ce3f897d2c78",
+      "name": "create_shared_link_with_settings",
+      "retryOnFail": true,
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "xOY4GBQCw5GH5s2p",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        },
+        "oAuth2Api": {
+          "id": "WNKmc3pAVVUDnE1i",
+          "name": "YOUR_PERSONAL_EMAIL dropbox"
+        },
+        "httpBasicAuth": {
+          "id": "5WBpSJkp50LueehX",
+          "name": "YOUR_PERSONAL_EMAIL dropbox"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dropboxapi.com/2/sharing/list_shared_links",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"path\": \"/{{$now.format('yyyy-MM-dd')}} {{$now.format('HH') < 16 ? 'Morning':'Sunset'}}\",\n  \"settings\": {\n    \"requested_visibility\": \"public\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        160,
+        624
+      ],
+      "id": "4de71c48-535d-46b6-8931-8bca823265f9",
+      "name": "list_shared_links",
+      "retryOnFail": true,
+      "credentials": {
+        "oAuth2Api": {
+          "id": "WNKmc3pAVVUDnE1i",
+          "name": "YOUR_PERSONAL_EMAIL dropbox"
+        },
+        "httpBasicAuth": {
+          "id": "eS6Y6CBhkS3uBkGW",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "={{ $json.url.replace('dl=0','dl=1') }} {{ $json.links[0].url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        160,
+        432
+      ],
+      "id": "578ea60d-ab42-4091-a344-358ceabaebe1",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "={{ $json.links[0].url.replace('dl=0','dl=1') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        384,
+        624
+      ],
+      "id": "dde037e5-6d72-4cd7-b42e-5f80065f4840",
+      "name": "Respond to Webhook1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "create_shared_link_with_settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_shared_link_with_settings": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "list_shared_links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "list_shared_links": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2edb2370-2b46-4e2e-b9a6-d6a8c8addbb9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "YOUR_N8N_INSTANCE_ID"
+  },
+  "id": "3zOfZDeU9IhzH3hL",
+  "tags": [
+    {
+      "updatedAt": "2026-08-11T09:53:36.161Z",
+      "createdAt": "2026-08-11T09:53:36.161Z",
+      "id": "l3ZmcieyiqE5VvUo",
+      "name": "Buggy Canarias"
+    }
+  ]
+}

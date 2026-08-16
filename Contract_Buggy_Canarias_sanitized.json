@@ -1,0 +1,3058 @@
+{
+  "name": "Contract",
+  "nodes": [
+    {
+      "parameters": {
+        "formId": "lb26k5"
+      },
+      "type": "n8n-nodes-tallyforms.tallyTrigger",
+      "typeVersion": 2,
+      "position": [
+        -2592,
+        1376
+      ],
+      "id": "625dce78-5563-4f4c-9a06-5505e9ed584f",
+      "name": "Tally Trigger",
+      "webhookId": "ce95f8a8-5226-49d9-9ebe-52c044fd8a31",
+      "credentials": {
+        "tallyApi": {
+          "id": "t89mO93lmH0ets9C",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.question_PYQRr5.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Signature"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -800,
+        848
+      ],
+      "id": "9322d135-52ab-413d-9929-cbee3d1fe418",
+      "name": "Signature"
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "YOUR_CONTRACT_TEMPLATE_DOC_ID_1",
+          "mode": "list",
+          "cachedResultName": "Buggy_Canarias_Rental_Contract_1",
+          "cachedResultUrl": "https://docs.google.com/document/d/YOUR_CONTRACT_TEMPLATE_DOC_ID_1/edit?usp=drivesdk"
+        },
+        "name": "= {{ $('Tally Trigger').item.json.question_xybrJo.value }} contract",
+        "sameFolder": false,
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_DRIVE_FOLDER_ID_2",
+          "mode": "list",
+          "cachedResultName": "Contracts Buggy Canarias",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_DRIVE_FOLDER_ID_2"
+        },
+        "options": {
+          "copyRequiresWriterPermission": true
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -352,
+        848
+      ],
+      "id": "64227659-c3d5-415b-9de2-3cecf59e594e",
+      "name": "Copy file",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PMcSWqmQD76NTKXP",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $('Copy file').item.json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "{{date_now}}",
+              "replaceText": "={{ $now.format('ff') }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{all_driver_informations_en}}",
+              "replaceText": "=Name and Surname: {{ $('Tally Trigger').item.json.question_xybrJo.value }}\nCountry: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nDriving License Type: {{ $('Tally Trigger').item.json.question_RYeWjd.value }}\nDriving License Number: {{ $('Tally Trigger').item.json.question_odN9ze.value }}\nDriving License Validity: {{ $('Tally Trigger').item.json.question_GDEebp.value }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{all_driver_informations_es}}",
+              "replaceText": "=Nombre y Apellidos: {{ $('Tally Trigger').item.json.question_xybrJo.value }}\nPaís: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nTipo de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_RYeWjd.value }}\nNúmero del Permiso de Conducir: {{ $('Tally Trigger').item.json.question_odN9ze.value }}\nValidez del Permiso de Conducir: {{ $('Tally Trigger').item.json.question_GDEebp.value }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{all_driver_informations_fr}}",
+              "replaceText": "=Nom et Prénom: {{ $('Tally Trigger').item.json.question_xybrJo.value }}\nPays: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nType de Permis de Conduire: {{ $('Tally Trigger').item.json.question_RYeWjd.value }}\nNuméro du Permis de Conduire: {{ $('Tally Trigger').item.json.question_odN9ze.value }}\nValidité du Permis de Conduire: {{ $('Tally Trigger').item.json.question_GDEebp.value }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        848
+      ],
+      "id": "1acb95e3-de4e-453a-90a5-7e4b906dba05",
+      "name": "Update a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "nhTFOrcTiqDwM9cy",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://docs.googleapis.com/v1/documents/{{ $('Copy file').item.json.id }}:batchUpdate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"requests\": [\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.5emoeyxligj\",\n        \"uri\": \"{{ $('upload signature').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.0\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.w2v96hjk0gs5\",\n        \"uri\": \"{{ $('upload signature').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.zfp6hqp5wjbv\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.58qcaatzad8r\",\n        \"uri\": \"{{ $('upload signature').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.7v91bgua125f\"\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        96,
+        848
+      ],
+      "id": "aa3d8a29-c088-40f7-885e-f7d3033eda8a",
+      "name": "add signature",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "RjZqGBQw5t84Ezxy",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "Signature",
+        "name": "=Signature {{ $json.question_xybrJo.value }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_DRIVE_FOLDER_ID_1",
+          "mode": "list",
+          "cachedResultName": "Signatures",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_DRIVE_FOLDER_ID_1"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -576,
+        848
+      ],
+      "id": "71a7eaba-b981-4311-a4d1-369a8f367da9",
+      "name": "upload signature",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PMcSWqmQD76NTKXP",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Tally Trigger').item.json.question_OYqQE7.value }}",
+        "subject": "={{ $('Tally Trigger').item.json.question_xybrJo.value }}'s Renting Contract 🏎️💨",
+        "message": "=Hi {{ $('Tally Trigger').item.json.question_xybrJo.value.split(' ')[0] }}, <br>\n <a href=https://docs.google.com/document/d/{{ $('Copy file').item.json.id }}>Here</a> is your renting contract.",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Buggy Canarias"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        848
+      ],
+      "id": "abf7881a-8d2f-4cd9-b9d7-13db5d9c0ce2",
+      "name": "to client",
+      "webhookId": "aaa78d66-0c52-496e-8dcf-0391daea481d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "uZY7JRfgMkhTOCIA",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://docs.googleapis.com/v1/documents/YOUR_CONTRACT_TEMPLATE_DOC_ID_1?includeTabsContent=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2112,
+        1088
+      ],
+      "id": "54710f6b-2a74-4312-995c-1386092b90f9",
+      "name": "output Id-s from doc",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "RjZqGBQw5t84Ezxy",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "path": "=/{{$now.format('yyyy-MM-dd')}} {{ $now.format('HH') < 16 ? 'Morning':'Sunset' }}/Contract {{ $('Tally Trigger').item.json.question_xybrJo.value }}.pdf",
+        "binaryData": true
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        544,
+        1040
+      ],
+      "id": "e4a62019-aa6d-43ea-9b8f-d0ae1954b812",
+      "name": "Upload a file",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "slFWctnmcDsp26EJ",
+          "name": "YOUR_PERSONAL_EMAIL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.documentId }}/export?mimeType=application/pdf",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        320,
+        1040
+      ],
+      "id": "4e94c3e0-8621-47a3-b390-1f96fb3a5654",
+      "name": "HTTP Request",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "RjZqGBQw5t84Ezxy",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.question_PYQRr5.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Signature 1"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1248,
+        1232
+      ],
+      "id": "7fd8698e-7958-4be4-9461-8b8aa52f9564",
+      "name": "Signature1"
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "YOUR_CONTRACT_TEMPLATE_DOC_ID_4",
+          "mode": "list",
+          "cachedResultName": "Buggy_Canarias_Rental_Contract_2",
+          "cachedResultUrl": "https://docs.google.com/document/d/YOUR_CONTRACT_TEMPLATE_DOC_ID_4/edit?usp=drivesdk"
+        },
+        "name": "= {{ $('Tally Trigger').item.json.question_xybrJo.value }} and {{ $('Signature1').item.json.question_MYWQME.value }} contract",
+        "sameFolder": false,
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_DRIVE_FOLDER_ID_2",
+          "mode": "list",
+          "cachedResultName": "Contracts Buggy Canarias",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_DRIVE_FOLDER_ID_2"
+        },
+        "options": {
+          "copyRequiresWriterPermission": true
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -352,
+        1232
+      ],
+      "id": "2b82986b-4aa1-4cd7-8db4-a605c27604d2",
+      "name": "Copy file1",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PMcSWqmQD76NTKXP",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://docs.googleapis.com/v1/documents/{{ $('Copy file1').item.json.id }}:batchUpdate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"requests\": [\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.n2872qctz4q2\",\n        \"uri\": \"{{ $('upload signature1').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.0\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.tcntfw650no7\",\n        \"uri\": \"{{ $('upload signature2').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.0\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.ngvr5r5mhf5r\",\n        \"uri\": \"{{ $('upload signature1').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.j6lurvobnvqd\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.8hgknrchr1nn\",\n        \"uri\": \"{{ $('upload signature2').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.j6lurvobnvqd\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.yi711htplx7w\",\n        \"uri\": \"{{ $('upload signature1').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.49mqeabu88ws\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.m5d02hpnm85m\",\n        \"uri\": \"{{ $('upload signature2').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.49mqeabu88ws\"\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        96,
+        1232
+      ],
+      "id": "75911b1d-e94f-4033-bfd2-21a23d224921",
+      "name": "add signature1",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "RjZqGBQw5t84Ezxy",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "Signature 1",
+        "name": "=Signature {{ $json.question_xybrJo.value }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_DRIVE_FOLDER_ID_1",
+          "mode": "list",
+          "cachedResultName": "Signatures",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_DRIVE_FOLDER_ID_1"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1024,
+        1232
+      ],
+      "id": "641c0371-b1a4-42d0-821b-177b871b0a7b",
+      "name": "upload signature1",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PMcSWqmQD76NTKXP",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Tally Trigger').item.json.question_OYqQE7.value }}",
+        "subject": "={{ $('Tally Trigger').item.json.question_xybrJo.value }}'s Renting Contract 🏎️💨",
+        "message": "=Hi {{ $('Tally Trigger').item.json.question_xybrJo.value.split(' ')[0] }}, <br>\n <a href=https://docs.google.com/document/d/{{ $('Copy file1').item.json.id }}>Here</a> is your renting contract.",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Buggy Canarias"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        1232
+      ],
+      "id": "3a588ce1-546b-4b07-b6fe-7fe339dd6bfc",
+      "name": "to client1",
+      "webhookId": "aaa78d66-0c52-496e-8dcf-0391daea481d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "uZY7JRfgMkhTOCIA",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "path": "=/{{$now.format('yyyy-MM-dd')}} {{ $now.format('HH') < 16 ? 'Morning':'Sunset' }}/Contract {{ $('Tally Trigger').item.json.question_xybrJo.value }} and {{ $('Tally Trigger').item.json.question_MYWQME.value }}.pdf",
+        "binaryData": true
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        544,
+        1424
+      ],
+      "id": "67289024-574f-48db-98d4-bd7e6a47415c",
+      "name": "Upload a file1",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "slFWctnmcDsp26EJ",
+          "name": "YOUR_PERSONAL_EMAIL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.documentId }}/export?mimeType=application/pdf",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        320,
+        1424
+      ],
+      "id": "7a028f83-d1ab-42e9-9f8b-300ff84391e8",
+      "name": "HTTP Request1",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "RjZqGBQw5t84Ezxy",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.question_pWQ6vy.value }}",
+                    "rightValue": 1,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "id": "8b0d460e-793b-43bf-bf2c-cc4390df8ab3"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "cf6da1e6-48aa-496c-a4a6-d515b655bbd0",
+                    "leftValue": "={{ $json.question_pWQ6vy.value }}",
+                    "rightValue": 2,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "144dba15-53f7-4587-9a57-8076bcfaee55",
+                    "leftValue": "={{ $json.question_pWQ6vy.value }}",
+                    "rightValue": 3,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "f8230281-26ab-47ac-a765-8f435ff20d42",
+                    "leftValue": "={{ $json.question_pWQ6vy.value }}",
+                    "rightValue": 4,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -2368,
+        1344
+      ],
+      "id": "bab15789-faa4-4310-b6af-ed6e9ba98c03",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Signature1').item.json.question_zJkRLZ.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Signature 2"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -800,
+        1232
+      ],
+      "id": "16592fe8-32b4-489e-bf3d-182da56ddd68",
+      "name": "Signature2"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "Signature 2",
+        "name": "=Signature {{ $('Signature1').item.json.question_MYWQME.value }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_DRIVE_FOLDER_ID_1",
+          "mode": "list",
+          "cachedResultName": "Signatures",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_DRIVE_FOLDER_ID_1"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -576,
+        1232
+      ],
+      "id": "bc596d44-1ba8-4c61-9f2d-f19232e89927",
+      "name": "upload signature2",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PMcSWqmQD76NTKXP",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $('Copy file1').item.json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "{{date_now}}",
+              "replaceText": "={{ $now.format('ff') }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{all_driver_informations_en}}",
+              "replaceText": "=Driver 1:\nName and Surname: {{ $('Tally Trigger').item.json.question_xybrJo.value }}\nCountry: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nDriving License Type: {{ $('Tally Trigger').item.json.question_RYeWjd.value }}\nDriving License Number: {{ $('Tally Trigger').item.json.question_odN9ze.value }}\nDriving License Validity: {{ $('Tally Trigger').item.json.question_GDEebp.value }}\nDate of birth: {{ $('Tally Trigger').item.json.question_1vLg64.value }}\n\nDriver 2:\nName and Surname: {{ $('Tally Trigger').item.json.question_MYWQME.value }}\nCountry: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nDriving License Type: {{ $('Tally Trigger').item.json.question_yvBpz6.value }}\nDriving License Number: {{ $('Tally Trigger').item.json.question_XYpvze.value }}\nDriving License Validity: {{ $('Tally Trigger').item.json.question_88XgMk.value }}\nDate of birth: {{ $('Tally Trigger').item.json.question_0vKgaP.value }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{all_driver_informations_es}}",
+              "replaceText": "=Conductor 1:\nNombre y Apellidos: {{ $('Tally Trigger').item.json.question_xybrJo.value }}\nPaís: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nTipo de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_RYeWjd.value }}\nNúmero de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_odN9ze.value }}\nValidez del Permiso de Conducir: {{ $('Tally Trigger').item.json.question_GDEebp.value }}\nFecha de nacimiento: {{ $('Tally Trigger').item.json.question_1vLg64.value }}\n\nConductor 2:\nNombre y Apellidos: {{ $('Tally Trigger').item.json.question_MYWQME.value }}\nPaís: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nTipo de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_yvBpz6.value }}\nNúmero de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_XYpvze.value }}\nValidez del Permiso de Conducir: {{ $('Tally Trigger').item.json.question_88XgMk.value }}\nFecha de nacimiento: {{ $('Tally Trigger').item.json.question_0vKgaP.value }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{all_driver_informations_fr}}",
+              "replaceText": "=Conducteur 1:\nNom et Prénom: {{ $('Tally Trigger').item.json.question_xybrJo.value }}\nPays: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nType de Permis de Conduire: {{ $('Tally Trigger').item.json.question_RYeWjd.value }}\nNuméro de Permis de Conduire: {{ $('Tally Trigger').item.json.question_odN9ze.value }}\nValidité du Permis de Conduire: {{ $('Tally Trigger').item.json.question_GDEebp.value }}\nDate de naissance: {{ $('Tally Trigger').item.json.question_1vLg64.value }}\n\nConducteur 2:\nNom et Prénom: {{ $('Tally Trigger').item.json.question_MYWQME.value }}\nPays: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nType de Permis de Conduire: {{ $('Tally Trigger').item.json.question_yvBpz6.value }}\nNuméro de Permis de Conduire: {{ $('Tally Trigger').item.json.question_XYpvze.value }}\nValidité du Permis de Conduire: {{ $('Tally Trigger').item.json.question_88XgMk.value }}\nDate de naissance: {{ $('Tally Trigger').item.json.question_0vKgaP.value }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        1232
+      ],
+      "id": "cdc8f0b6-362f-4162-8a80-d4df6dc3b0d9",
+      "name": "Update a document1",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "nhTFOrcTiqDwM9cy",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "YOUR_CONTRACT_TEMPLATE_DOC_ID_2",
+          "mode": "list",
+          "cachedResultName": "Buggy_Canarias_Rental_Contract_3",
+          "cachedResultUrl": "https://docs.google.com/document/d/YOUR_CONTRACT_TEMPLATE_DOC_ID_2/edit?usp=drivesdk"
+        },
+        "name": "= {{ $('Tally Trigger').item.json.question_xybrJo.value }}, {{ $('Signature3_1').item.json.question_MYWQME.value }} and {{ $('Tally Trigger').item.json.question_5vJgMv.value }} contract",
+        "sameFolder": false,
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_DRIVE_FOLDER_ID_2",
+          "mode": "list",
+          "cachedResultName": "Contracts Buggy Canarias",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_DRIVE_FOLDER_ID_2"
+        },
+        "options": {
+          "copyRequiresWriterPermission": true
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -352,
+        1616
+      ],
+      "id": "cc9c3662-bd0e-481a-99a4-0f9a3171d913",
+      "name": "Copy file2",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PMcSWqmQD76NTKXP",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://docs.googleapis.com/v1/documents/{{ $('Copy file2').item.json.id }}:batchUpdate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"requests\": [\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.tyizqs6nu6ti\",\n        \"uri\": \"{{ $('upload signature3_1').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.0\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.872unakrymtc\",\n        \"uri\": \"{{ $('upload signature3_2').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.0\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.ule3yoddmrr7\",\n        \"uri\": \"{{ $('upload signature3_3').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.0\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.jnbn2t4j3bsv\",\n        \"uri\": \"{{ $('upload signature3_1').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.69a57or60zzf\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.dteh57jrggmk\",\n        \"uri\": \"{{ $('upload signature3_2').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.69a57or60zzf\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.612h8m5q0srk\",\n        \"uri\": \"{{ $('upload signature3_3').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.69a57or60zzf\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.pylojmx6yb1o\",\n        \"uri\": \"{{ $('upload signature3_1').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.izt6q4yep51s\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.x9h2g3mksxu8\",\n        \"uri\": \"{{ $('upload signature3_2').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.izt6q4yep51s\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.37lpz4o0vbge\",\n        \"uri\": \"{{ $('upload signature3_3').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.izt6q4yep51s\"\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        96,
+        1616
+      ],
+      "id": "5caa98a4-c047-4941-ad6e-832e938d3009",
+      "name": "add signature2",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "RjZqGBQw5t84Ezxy",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Tally Trigger').item.json.question_OYqQE7.value }}",
+        "subject": "={{ $('Tally Trigger').item.json.question_xybrJo.value }}'s Renting Contract 🏎️💨",
+        "message": "=Hi {{ $('Tally Trigger').item.json.question_xybrJo.value.split(' ')[0] }}, <br>\n <a href=https://docs.google.com/document/d/{{ $('Copy file2').item.json.id }}>Here</a> is your renting contract.",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Buggy Canarias"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        1616
+      ],
+      "id": "13794a0c-3cdc-4b71-8f48-6b913b2161ec",
+      "name": "to client2",
+      "webhookId": "aaa78d66-0c52-496e-8dcf-0391daea481d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "uZY7JRfgMkhTOCIA",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.documentId }}/export?mimeType=application/pdf",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        320,
+        1808
+      ],
+      "id": "f837b0c2-286f-468f-8d41-5b3fbc5d0250",
+      "name": "HTTP Request2",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "RjZqGBQw5t84Ezxy",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $('Copy file2').item.json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "{{date_now}}",
+              "replaceText": "={{ $now.format('ff') }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{all_driver_informations_en}}",
+              "replaceText": "=Driver 1:\nName and Surname: {{ $('Tally Trigger').item.json.question_xybrJo.value }}\nCountry: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nDriving License Type: {{ $('Tally Trigger').item.json.question_RYeWjd.value }}\nDriving License Number: {{ $('Tally Trigger').item.json.question_odN9ze.value }}\nDriving License Validity: {{ $('Tally Trigger').item.json.question_GDEebp.value }}\nDate of birth: {{ $('Tally Trigger').item.json.question_1vLg64.value }}\n\nDriver 2:\nName and Surname: {{ $('Tally Trigger').item.json.question_MYWQME.value }}\nCountry: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nDriving License Type: {{ $('Tally Trigger').item.json.question_yvBpz6.value }}\nDriving License Number: {{ $('Tally Trigger').item.json.question_XYpvze.value }}\nDriving License Validity: {{ $('Tally Trigger').item.json.question_88XgMk.value }}\nDate of birth: {{ $('Tally Trigger').item.json.question_0vKgaP.value }}\n\nDriver 3:\nName and Surname: {{ $('Tally Trigger').item.json.question_5vJgMv.value }}\nCountry: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nDriving License Type: {{ $('Tally Trigger').item.json.question_DDjEMX.value }}\nDriving License Number: {{ $('Tally Trigger').item.json.question_RYA6kv.value }}\nDriving License Validity: {{ $('Tally Trigger').item.json.question_lWx9vV.value }}\nDate of birth: {{ $('Tally Trigger').item.json.question_odqav5.value }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{all_driver_informations_es}}",
+              "replaceText": "=Conductor 1:\nNombre y Apellidos: {{ $('Tally Trigger').item.json.question_xybrJo.value }}\nPaís: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nTipo de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_RYeWjd.value }}\nNúmero de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_odN9ze.value }}\nValidez del Permiso de Conducir: {{ $('Tally Trigger').item.json.question_GDEebp.value }}\nFecha de nacimiento: {{ $('Tally Trigger').item.json.question_1vLg64.value }}\n\nConductor 2:\nNombre y Apellidos: {{ $('Tally Trigger').item.json.question_MYWQME.value }}\nPaís: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nTipo de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_yvBpz6.value }}\nNúmero de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_XYpvze.value }}\nValidez del Permiso de Conducir: {{ $('Tally Trigger').item.json.question_88XgMk.value }}\nFecha de nacimiento: {{ $('Tally Trigger').item.json.question_0vKgaP.value }}\n\nConductor 3:\nNombre y Apellidos: {{ $('Tally Trigger').item.json.question_5vJgMv.value }}\nPaís: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nTipo de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_DDjEMX.value }}\nNúmero de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_RYA6kv.value }}\nValidez del Permiso de Conducir: {{ $('Tally Trigger').item.json.question_lWx9vV.value }}\nFecha de nacimiento: {{ $('Tally Trigger').item.json.question_odqav5.value }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{all_driver_informations_fr}}",
+              "replaceText": "=Conducteur 1:\nNom et Prénom: {{ $('Tally Trigger').item.json.question_xybrJo.value }}\nPays: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nType de Permis de Conduire: {{ $('Tally Trigger').item.json.question_RYeWjd.value }}\nNuméro de Permis de Conduire: {{ $('Tally Trigger').item.json.question_odN9ze.value }}\nValidité du Permis de Conduire: {{ $('Tally Trigger').item.json.question_GDEebp.value }}\nDate de naissance: {{ $('Tally Trigger').item.json.question_1vLg64.value }}\n\nConducteur 2:\nNom et Prénom: {{ $('Tally Trigger').item.json.question_MYWQME.value }}\nPays: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nType de Permis de Conduire: {{ $('Tally Trigger').item.json.question_yvBpz6.value }}\nNuméro de Permis de Conduire: {{ $('Tally Trigger').item.json.question_XYpvze.value }}\nValidité du Permis de Conduire: {{ $('Tally Trigger').item.json.question_88XgMk.value }}\nDate de naissance: {{ $('Tally Trigger').item.json.question_0vKgaP.value }}\n\nConducteur 3:\nNom et Prénom: {{ $('Tally Trigger').item.json.question_5vJgMv.value }}\nPays: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nType de Permis de Conduire: {{ $('Tally Trigger').item.json.question_DDjEMX.value }}\nNuméro de Permis de Conduire: {{ $('Tally Trigger').item.json.question_RYA6kv.value }}\nValidité du Permis de Conduire: {{ $('Tally Trigger').item.json.question_lWx9vV.value }}\nDate de naissance: {{ $('Tally Trigger').item.json.question_odqav5.value }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        1616
+      ],
+      "id": "c180c00a-3fb6-40f5-b5a4-ecca8b236c77",
+      "name": "Update a document2",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "nhTFOrcTiqDwM9cy",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.question_PYQRr5.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Signature 1"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1696,
+        1616
+      ],
+      "id": "eb6dea67-c209-492b-9474-c4742357db12",
+      "name": "Signature3_1"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "Signature 1",
+        "name": "=Signature {{ $json.question_xybrJo.value }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_DRIVE_FOLDER_ID_1",
+          "mode": "list",
+          "cachedResultName": "Signatures",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_DRIVE_FOLDER_ID_1"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1472,
+        1616
+      ],
+      "id": "569f8717-c505-42b6-a5e8-b6a413c35057",
+      "name": "upload signature3_1",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PMcSWqmQD76NTKXP",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "Signature 2",
+        "name": "=Signature {{ $('Signature3_1').item.json.question_MYWQME.value }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_DRIVE_FOLDER_ID_1",
+          "mode": "list",
+          "cachedResultName": "Signatures",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_DRIVE_FOLDER_ID_1"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1024,
+        1616
+      ],
+      "id": "ad93c7a7-3676-4ad3-8cdb-327afc5fa624",
+      "name": "upload signature3_2",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PMcSWqmQD76NTKXP",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Tally Trigger').item.json.question_zJkRLZ.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Signature 2"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1248,
+        1616
+      ],
+      "id": "0f0440f7-da01-42cb-a7c0-b6152a665a6e",
+      "name": "Signature3_2"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Tally Trigger').item.json.question_GDZj5Q.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Signature 3"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -800,
+        1616
+      ],
+      "id": "010c9573-823f-4ed1-92dc-03509d3839c0",
+      "name": "Signature3_3"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "Signature 3",
+        "name": "=Signature {{ $('Tally Trigger').item.json.question_5vJgMv.value }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_DRIVE_FOLDER_ID_1",
+          "mode": "list",
+          "cachedResultName": "Signatures",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_DRIVE_FOLDER_ID_1"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -576,
+        1616
+      ],
+      "id": "f301ed3a-487c-40c3-a849-d09f8f64b5f7",
+      "name": "upload signature3_3",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PMcSWqmQD76NTKXP",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "path": "=/{{$now.format('yyyy-MM-dd')}} {{ $now.format('HH') < 16 ? 'Morning':'Sunset' }}/Contract {{ $('Tally Trigger').item.json.question_xybrJo.value }} and {{ $('Tally Trigger').item.json.question_MYWQME.value }}.pdf",
+        "fileContent": "data"
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        544,
+        1808
+      ],
+      "id": "4cc3db96-149c-4a06-afa8-9f56d580e7ec",
+      "name": "Upload a file2",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "slFWctnmcDsp26EJ",
+          "name": "YOUR_PERSONAL_EMAIL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "YOUR_CONTRACT_TEMPLATE_DOC_ID_3",
+          "mode": "list",
+          "cachedResultName": "Buggy_Canarias_Rental_Contract_4",
+          "cachedResultUrl": "https://docs.google.com/document/d/YOUR_CONTRACT_TEMPLATE_DOC_ID_3/edit?usp=drivesdk"
+        },
+        "name": "= {{ $('Tally Trigger').item.json.question_xybrJo.value }}, {{ $('Tally Trigger').item.json.question_MYWQME.value }}, {{ $('Tally Trigger').item.json.question_5vJgMv.value }} and {{ $('Tally Trigger').item.json.question_OY6ekk.value }} contract",
+        "sameFolder": false,
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_DRIVE_FOLDER_ID_2",
+          "mode": "list",
+          "cachedResultName": "Contracts Buggy Canarias",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_DRIVE_FOLDER_ID_2"
+        },
+        "options": {
+          "copyRequiresWriterPermission": true
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -352,
+        2048
+      ],
+      "id": "1e41f6a5-c312-4dd8-8dfb-5d956b4914ae",
+      "name": "Copy file3",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PMcSWqmQD76NTKXP",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://docs.googleapis.com/v1/documents/{{ $('Copy file3').item.json.id }}:batchUpdate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"requests\": [\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.mtollfhsfhq9\",\n        \"uri\": \"{{ $('upload signature4_1').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.0\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.fxsvcvjz3zhl\",\n        \"uri\": \"{{ $('upload signature4_2').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.0\"\n      }\n    },    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.v2e1esmupu93\",\n        \"uri\": \"{{ $('upload signature4_3').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.0\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.d6jgzj33cpfe\",\n        \"uri\": \"{{ $('upload signature4_4').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.0\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.u2yxthpb6fnm\",\n        \"uri\": \"{{ $('upload signature4_1').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.v3w16vegz87e\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.x7uig2yys8uj\",\n        \"uri\": \"{{ $('upload signature4_2').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.v3w16vegz87e\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.t9o2twxph4yz\",\n        \"uri\": \"{{ $('upload signature4_3').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.v3w16vegz87e\"\n      }\n    },    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.z6509oul7p8t\",\n        \"uri\": \"{{ $('upload signature4_4').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.v3w16vegz87e\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.2m2lajpyx4f8\",\n        \"uri\": \"{{ $('upload signature4_1').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.warl3vffgxzn\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.7m7nz6fpvktq\",\n        \"uri\": \"{{ $('upload signature4_2').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.warl3vffgxzn\"\n      }\n    },\n    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.yc92qjajda2o\",\n        \"uri\": \"{{ $('upload signature4_3').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.warl3vffgxzn\"\n      }\n    },    {\n      \"replaceImage\": {\n        \"imageObjectId\": \"kix.nskzkso1fxv8\",\n        \"uri\": \"{{ $('upload signature4_4').item.json.webContentLink }}\",\n        \"imageReplaceMethod\": \"CENTER_CROP\",\n        \"tabId\": \"t.warl3vffgxzn\"\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        96,
+        2048
+      ],
+      "id": "db2813b4-47ce-43f2-a4b6-b43d99054efc",
+      "name": "add signature3",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "RjZqGBQw5t84Ezxy",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Tally Trigger').item.json.question_OYqQE7.value }}",
+        "subject": "={{ $('Tally Trigger').item.json.question_xybrJo.value }}'s Renting Contract 🏎️💨",
+        "message": "=Hi {{ $('Tally Trigger').item.json.question_xybrJo.value.split(' ')[0] }}, <br>\n <a href=https://docs.google.com/document/d/{{ $('Copy file3').item.json.id }}>Here</a> is your renting contract.",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Buggy Canarias"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        2000
+      ],
+      "id": "d305da56-959d-41f9-acbf-46fe7d9cf4ab",
+      "name": "to client3",
+      "webhookId": "aaa78d66-0c52-496e-8dcf-0391daea481d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "uZY7JRfgMkhTOCIA",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.documentId }}/export?mimeType=application/pdf",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        320,
+        2192
+      ],
+      "id": "755a5dab-6561-4ef1-a3c0-961b0a20c224",
+      "name": "HTTP Request3",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "RjZqGBQw5t84Ezxy",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $('Copy file3').item.json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "{{date_now}}",
+              "replaceText": "={{ $now.format('ff') }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{all_driver_informations_en}}",
+              "replaceText": "=Driver 1:\nName and Surname: {{ $('Tally Trigger').item.json.question_xybrJo.value }}\nCountry: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nDriving License Type: {{ $('Tally Trigger').item.json.question_RYeWjd.value }}\nDriving License Number: {{ $('Tally Trigger').item.json.question_odN9ze.value }}\nDriving License Validity: {{ $('Tally Trigger').item.json.question_GDEebp.value }}\nDate of birth: {{ $('Tally Trigger').item.json.question_1vLg64.value }}\n\nDriver 2:\nName and Surname: {{ $('Tally Trigger').item.json.question_MYWQME.value }}\nCountry: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nDriving License Type: {{ $('Tally Trigger').item.json.question_yvBpz6.value }}\nDriving License Number: {{ $('Tally Trigger').item.json.question_XYpvze.value }}\nDriving License Validity: {{ $('Tally Trigger').item.json.question_88XgMk.value }}\nDate of birth: {{ $('Tally Trigger').item.json.question_0vKgaP.value }}\n\nDriver 3:\nName and Surname: {{ $('Tally Trigger').item.json.question_5vJgMv.value }}\nCountry: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nDriving License Type: {{ $('Tally Trigger').item.json.question_DDjEMX.value }}\nDriving License Number: {{ $('Tally Trigger').item.json.question_RYA6kv.value }}\nDriving License Validity: {{ $('Tally Trigger').item.json.question_lWx9vV.value }}\nDate of birth: {{ $('Tally Trigger').item.json.question_odqav5.value }}\n\nDriver 4:\nName and Surname: {{ $('Tally Trigger').item.json.question_OY6ekk.value }}\nCountry: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nDriving License Type: {{ $('Tally Trigger').item.json.question_ED2rMA.value }}\nDriving License Number: {{ $('Tally Trigger').item.json.question_jWjqvY.value }}\nDriving License Validity: {{ $('Tally Trigger').item.json.question_4vMDzd.value }}\nDate of birth: {{ $('Tally Trigger').item.json.question_rLebvp.value }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{all_driver_informations_es}}",
+              "replaceText": "=Conductor 1:\nNombre y Apellidos: {{ $('Tally Trigger').item.json.question_xybrJo.value }}\nPaís: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nTipo de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_RYeWjd.value }}\nNúmero de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_odN9ze.value }}\nValidez del Permiso de Conducir: {{ $('Tally Trigger').item.json.question_GDEebp.value }}\nFecha de nacimiento: {{ $('Tally Trigger').item.json.question_1vLg64.value }}\n\nConductor 2:\nNombre y Apellidos: {{ $('Tally Trigger').item.json.question_MYWQME.value }}\nPaís: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nTipo de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_yvBpz6.value }}\nNúmero de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_XYpvze.value }}\nValidez del Permiso de Conducir: {{ $('Tally Trigger').item.json.question_88XgMk.value }}\nFecha de nacimiento: {{ $('Tally Trigger').item.json.question_0vKgaP.value }}\n\nConductor 3:\nNombre y Apellidos: {{ $('Tally Trigger').item.json.question_5vJgMv.value }}\nPaís: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nTipo de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_DDjEMX.value }}\nNúmero de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_RYA6kv.value }}\nValidez del Permiso de Conducir: {{ $('Tally Trigger').item.json.question_lWx9vV.value }}\nFecha de nacimiento: {{ $('Tally Trigger').item.json.question_odqav5.value }}\n\nConductor 4:\nNombre y Apellidos: {{ $('Tally Trigger').item.json.question_OY6ekk.value }}\nPaís: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nTipo de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_ED2rMA.value }}\nNúmero de Permiso de Conducir: {{ $('Tally Trigger').item.json.question_jWjqvY.value }}\nValidez del Permiso de Conducir: {{ $('Tally Trigger').item.json.question_4vMDzd.value }}\nFecha de nacimiento: {{ $('Tally Trigger').item.json.question_rLebvp.value }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{all_driver_informations_fr}}",
+              "replaceText": "=Conducteur 1:\nNom et Prénom: {{ $('Tally Trigger').item.json.question_xybrJo.value }}\nPays: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nType de Permis de Conduire: {{ $('Tally Trigger').item.json.question_RYeWjd.value }}\nNuméro de Permis de Conduire: {{ $('Tally Trigger').item.json.question_odN9ze.value }}\nValidité du Permis de Conduire: {{ $('Tally Trigger').item.json.question_GDEebp.value }}\nDate de naissance: {{ $('Tally Trigger').item.json.question_1vLg64.value }}\n\nConducteur 2:\nNom et Prénom: {{ $('Tally Trigger').item.json.question_MYWQME.value }}\nPays: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nType de Permis de Conduire: {{ $('Tally Trigger').item.json.question_yvBpz6.value }}\nNuméro de Permis de Conduire: {{ $('Tally Trigger').item.json.question_XYpvze.value }}\nValidité du Permis de Conduire: {{ $('Tally Trigger').item.json.question_88XgMk.value }}\nDate de naissance: {{ $('Tally Trigger').item.json.question_0vKgaP.value }}\n\nConducteur 3:\nNom et Prénom: {{ $('Tally Trigger').item.json.question_5vJgMv.value }}\nPays: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nType de Permis de Conduire: {{ $('Tally Trigger').item.json.question_DDjEMX.value }}\nNuméro de Permis de Conduire: {{ $('Tally Trigger').item.json.question_RYA6kv.value }}\nValidité du Permis de Conduire: {{ $('Tally Trigger').item.json.question_lWx9vV.value }}\nDate de naissance: {{ $('Tally Trigger').item.json.question_odqav5.value }}\n\nConducteur 4:\nNom et Prénom: {{ $('Tally Trigger').item.json.question_OY6ekk.value }}\nPazs: {{ $('Tally Trigger').item.json.question_KD2x6z.value }}\nType de Permis de Conduire: {{ $('Tally Trigger').item.json.question_ED2rMA.value }}\nNuméro de Permis de Conduire: {{ $('Tally Trigger').item.json.question_jWjqvY.value }}\nValidité du Permis de Conduire: {{ $('Tally Trigger').item.json.question_4vMDzd.value }}\nDate de naissance: {{ $('Tally Trigger').item.json.question_rLebvp.value }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        2048
+      ],
+      "id": "dbda95a9-da88-471b-ab50-44ea75f540af",
+      "name": "Update a document3",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "nhTFOrcTiqDwM9cy",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_TRACKING_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "CRM Contracts Buggy Canarias",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_TRACKING_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_TRACKING_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.format('yyyy-MM-dd HH:mm') }}",
+            "Client Name": "={{ $('Tally Trigger').item.json.question_xybrJo.value }}",
+            "Client Email": "={{ $('Tally Trigger').item.json.question_OYqQE7.value }}",
+            "Client Contract": "=https://docs.google.com/document/d/{{ $('Copy file3').item.json.id }}",
+            "End time": "={{ $now.plus(4,'hours').format('yyyy-MM-dd HH:mm') }}",
+            "Number of Drivers": "={{ $('Tally Trigger').item.json.question_pWQ6vy.value }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Name",
+              "displayName": "Client Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Email",
+              "displayName": "Client Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Contract",
+              "displayName": "Client Contract",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number of Drivers",
+              "displayName": "Number of Drivers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "End time",
+              "displayName": "End time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Front D.L.",
+              "displayName": "Front D.L.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Back D.L.",
+              "displayName": "Back D.L.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        2000
+      ],
+      "id": "8893d485-70f8-4694-9243-738837eb9054",
+      "name": "Append row in sheet4",
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GLhx4RLAT8rdvdwf",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "path": "=/{{$now.format('yyyy-MM-dd')}} {{ $now.format('HH') < 16 ? 'Morning':'Sunset' }}/Contract {{ $('Tally Trigger').item.json.question_xybrJo.value }} and {{ $('Tally Trigger').item.json.question_MYWQME.value }}.pdf",
+        "fileContent": "data"
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        544,
+        2192
+      ],
+      "id": "508badbc-adb0-4f5b-98d9-75c27524b28e",
+      "name": "Upload a file3",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "slFWctnmcDsp26EJ",
+          "name": "YOUR_PERSONAL_EMAIL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.question_PYQRr5.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Signature 1"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2144,
+        2048
+      ],
+      "id": "829594d3-0480-4784-a9a7-a21dd5072cef",
+      "name": "Signature4_1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Tally Trigger').item.json.question_zJkRLZ.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Signature 2"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1696,
+        2048
+      ],
+      "id": "e6060e75-6c3f-4789-8f68-2ada9514e13a",
+      "name": "Signature4_2"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Tally Trigger').item.json.question_GDZj5Q.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Signature 3"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1248,
+        2048
+      ],
+      "id": "f6070d6d-b347-46f5-832e-070e792f9b7a",
+      "name": "Signature4_3"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "Signature 1",
+        "name": "=Signature {{ $json.question_xybrJo.value }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_DRIVE_FOLDER_ID_1",
+          "mode": "list",
+          "cachedResultName": "Signatures",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_DRIVE_FOLDER_ID_1"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1920,
+        2048
+      ],
+      "id": "2e714825-bdc7-4bb8-a18e-5aeb90e2a71c",
+      "name": "upload signature4_1",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PMcSWqmQD76NTKXP",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "Signature 2",
+        "name": "=Signature {{ $('Signature4_1').item.json.question_MYWQME.value }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_DRIVE_FOLDER_ID_1",
+          "mode": "list",
+          "cachedResultName": "Signatures",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_DRIVE_FOLDER_ID_1"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1472,
+        2048
+      ],
+      "id": "19a25bcd-b969-450a-8d00-4dffd684eae0",
+      "name": "upload signature4_2",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PMcSWqmQD76NTKXP",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "Signature 3",
+        "name": "=Signature {{ $('Tally Trigger').item.json.question_5vJgMv.value }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_DRIVE_FOLDER_ID_1",
+          "mode": "list",
+          "cachedResultName": "Signatures",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_DRIVE_FOLDER_ID_1"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1024,
+        2048
+      ],
+      "id": "a1f90733-fe13-4084-acd2-57816e88f407",
+      "name": "upload signature4_3",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PMcSWqmQD76NTKXP",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "Signature 4",
+        "name": "=Signature {{ $('Tally Trigger').item.json.question_OY6ekk.value }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_DRIVE_FOLDER_ID_1",
+          "mode": "list",
+          "cachedResultName": "Signatures",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_DRIVE_FOLDER_ID_1"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -576,
+        2048
+      ],
+      "id": "c8e1e86c-311a-4479-88f6-e23322966fdc",
+      "name": "upload signature4_4",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PMcSWqmQD76NTKXP",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Tally Trigger').item.json.question_2vpg7g.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Signature 4"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -800,
+        2048
+      ],
+      "id": "62a6efe2-0fb1-42cc-8bea-0e61fd1f8c39",
+      "name": "Signature4_4"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Tally Trigger').item.json.question_DDOqaq.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Front Document"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        768,
+        1472
+      ],
+      "id": "8eae6373-6161-4a17-ae32-c53fe4dc655b",
+      "name": "Front Doc4_1"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "path": "=/{{$now.format('yyyy-MM-dd')}} {{ $now.format('HH') < 16 ? 'Morning':'Sunset' }}/Front Licence {{ $('Tally Trigger').item.json.question_xybrJo.value }}.jpg",
+        "binaryData": true,
+        "binaryPropertyName": "Front Document"
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        992,
+        1472
+      ],
+      "id": "6f6008c4-f083-4b0f-8b7e-8bb961cbee4a",
+      "name": "Upload front licence4_1",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "slFWctnmcDsp26EJ",
+          "name": "YOUR_PERSONAL_EMAIL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Tally Trigger').item.json.question_lW2azB.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Back Document"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1216,
+        1472
+      ],
+      "id": "0110ecfb-da29-4bac-b583-1fcb6d8b008a",
+      "name": "Back Doc4_1"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "path": "=/{{$now.format('yyyy-MM-dd')}} {{ $now.format('HH') < 16 ? 'Morning':'Sunset' }}/Back Licence {{ $('Tally Trigger').item.json.question_xybrJo.value }}.jpg",
+        "binaryData": true,
+        "binaryPropertyName": "Back Document"
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        1472
+      ],
+      "id": "a431c487-e378-4420-809e-17079d09e00e",
+      "name": "Upload back licence4_1",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "slFWctnmcDsp26EJ",
+          "name": "YOUR_PERSONAL_EMAIL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Tally Trigger').item.json.question_JDQZMz.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Front Document 2"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        768,
+        1808
+      ],
+      "id": "da952e99-ddc2-4f7b-8b4c-c53588276d11",
+      "name": "Front Doc4_2"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "path": "=/{{$now.format('yyyy-MM-dd')}} {{ $now.format('HH') < 16 ? 'Morning':'Sunset' }}/Front Licence {{ $('Tally Trigger').item.json.question_MYWQME.value }}.jpg",
+        "binaryData": true,
+        "binaryPropertyName": "Front Document 2"
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        992,
+        1808
+      ],
+      "id": "758e251c-714f-4230-b93d-f3c6078f4255",
+      "name": "Upload front licence4_2",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "slFWctnmcDsp26EJ",
+          "name": "YOUR_PERSONAL_EMAIL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Tally Trigger').item.json.question_gZExvM.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Back Document 2"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1216,
+        1808
+      ],
+      "id": "ed9746ce-a10c-4dcd-8b6d-83fe1772a317",
+      "name": "Back Doc4_2"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "path": "=/{{$now.format('yyyy-MM-dd')}} {{ $now.format('HH') < 16 ? 'Morning':'Sunset' }}/Back Licence {{ $('Tally Trigger').item.json.question_MYWQME.value }}.jpg",
+        "binaryData": true,
+        "binaryPropertyName": "Back Document 2"
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        1808
+      ],
+      "id": "014d83c7-ed75-4762-8fc9-26d0035d650a",
+      "name": "Upload back licence4_2",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "slFWctnmcDsp26EJ",
+          "name": "YOUR_PERSONAL_EMAIL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Tally Trigger').item.json.question_djO4vD.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Front Document 3"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        768,
+        2096
+      ],
+      "id": "8508587b-2d1f-4bec-8633-445809d44003",
+      "name": "Front Doc4_3"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Tally Trigger').item.json.question_gZExvM.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Back Document 3"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1216,
+        2096
+      ],
+      "id": "ac7d080d-c1b9-4dac-a7ce-1a4549baa1d1",
+      "name": "Back Doc4_3"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "path": "=/{{$now.format('yyyy-MM-dd')}} {{ $now.format('HH') < 16 ? 'Morning':'Sunset' }}/Back Licence {{ $('Tally Trigger').item.json.question_5vJgMv.value }}.jpg",
+        "binaryData": true,
+        "binaryPropertyName": "Back Document 3"
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        2096
+      ],
+      "id": "94900ec5-6d80-48a8-ae5e-4d5d7ae60b3f",
+      "name": "Upload back licence4_3",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "slFWctnmcDsp26EJ",
+          "name": "YOUR_PERSONAL_EMAIL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Tally Trigger').item.json.question_VYKBDN.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Front Document 4"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        768,
+        2336
+      ],
+      "id": "b2b85b3a-2f3d-4519-b69a-db924bb5849b",
+      "name": "Front Doc4_4"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Tally Trigger').item.json.question_PY7WkP.value }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Back Document 4"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1216,
+        2336
+      ],
+      "id": "8e1f2e6f-e522-435b-99b3-618dd58f6ff7",
+      "name": "Back Doc4_4"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "path": "=/{{$now.format('yyyy-MM-dd')}} {{ $now.format('HH') < 16 ? 'Morning':'Sunset' }}/Front Licence {{ $('Tally Trigger').item.json.question_OY6ekk.value }}.jpg",
+        "binaryData": true,
+        "binaryPropertyName": "Front Document 4"
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        992,
+        2336
+      ],
+      "id": "7266d53f-bd31-4bbf-9d99-0bdf6b64ff2c",
+      "name": "Upload front licence4_4",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "slFWctnmcDsp26EJ",
+          "name": "YOUR_PERSONAL_EMAIL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "path": "=/{{$now.format('yyyy-MM-dd')}} {{ $now.format('HH') < 16 ? 'Morning':'Sunset' }}/Back Licence {{ $('Tally Trigger').item.json.question_OY6ekk.value }}.jpg",
+        "binaryData": true,
+        "binaryPropertyName": "Back Document 4"
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        2336
+      ],
+      "id": "4e19b1b7-dab0-4ecc-9788-5dba09b526f4",
+      "name": "Upload back licence4_4",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "slFWctnmcDsp26EJ",
+          "name": "YOUR_PERSONAL_EMAIL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "path": "=/{{$now.format('yyyy-MM-dd')}} {{ $now.format('HH') < 16 ? 'Morning':'Sunset' }}/Front Licence {{ $('Tally Trigger').item.json.question_5vJgMv.value }}.jpg",
+        "binaryData": true,
+        "binaryPropertyName": "Front Document 3"
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        2096
+      ],
+      "id": "7e5eed65-3e13-4b84-8bc0-4c7063625beb",
+      "name": "Upload front licence4_3",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "slFWctnmcDsp26EJ",
+          "name": "YOUR_PERSONAL_EMAIL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_TRACKING_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "CRM Contracts Buggy Canarias",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_TRACKING_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_TRACKING_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.format('yyyy-MM-dd HH:mm') }}",
+            "Client Name": "={{ $('Tally Trigger').item.json.question_xybrJo.value }}",
+            "Client Email": "={{ $('Tally Trigger').item.json.question_OYqQE7.value }}",
+            "Client Contract": "=https://docs.google.com/document/d/{{ $('Copy file').item.json.id }}",
+            "End time": "={{ $now.plus(4,'hours').format('yyyy-MM-dd HH:mm') }}",
+            "Number of Drivers": "={{ $('Tally Trigger').item.json.question_pWQ6vy.value }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Name",
+              "displayName": "Client Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Email",
+              "displayName": "Client Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Contract",
+              "displayName": "Client Contract",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number of Drivers",
+              "displayName": "Number of Drivers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "End time",
+              "displayName": "End time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Front D.L.",
+              "displayName": "Front D.L.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Back D.L.",
+              "displayName": "Back D.L.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        528,
+        848
+      ],
+      "id": "efd53bab-40a9-4e91-b101-556966a50779",
+      "name": "Append row in sheet",
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GLhx4RLAT8rdvdwf",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_TRACKING_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "CRM Contracts Buggy Canarias",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_TRACKING_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_TRACKING_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.format('yyyy-MM-dd HH:mm') }}",
+            "Client Name": "={{ $('Tally Trigger').item.json.question_xybrJo.value }}",
+            "Client Email": "={{ $('Tally Trigger').item.json.question_OYqQE7.value }}",
+            "Client Contract": "=https://docs.google.com/document/d/{{ $('Copy file1').item.json.id }}",
+            "End time": "={{ $now.plus(4,'hours').format('yyyy-MM-dd HH:mm') }}",
+            "Number of Drivers": "={{ $('Tally Trigger').item.json.question_pWQ6vy.value }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Name",
+              "displayName": "Client Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Email",
+              "displayName": "Client Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Contract",
+              "displayName": "Client Contract",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number of Drivers",
+              "displayName": "Number of Drivers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "End time",
+              "displayName": "End time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Front D.L.",
+              "displayName": "Front D.L.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Back D.L.",
+              "displayName": "Back D.L.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        544,
+        1232
+      ],
+      "id": "a6f01d24-7c0c-4cbd-ab50-3ab6313f95b2",
+      "name": "Append row in sheet1",
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GLhx4RLAT8rdvdwf",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_TRACKING_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "CRM Contracts Buggy Canarias",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_TRACKING_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_TRACKING_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.format('yyyy-MM-dd HH:mm') }}",
+            "Client Name": "={{ $('Tally Trigger').item.json.question_xybrJo.value }}",
+            "Client Email": "={{ $('Tally Trigger').item.json.question_OYqQE7.value }}",
+            "Client Contract": "=https://docs.google.com/document/d/{{ $('Copy file2').item.json.id }}",
+            "End time": "={{ $now.plus(4,'hours').format('yyyy-MM-dd HH:mm') }}",
+            "Number of Drivers": "={{ $('Tally Trigger').item.json.question_pWQ6vy.value }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Name",
+              "displayName": "Client Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Email",
+              "displayName": "Client Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Contract",
+              "displayName": "Client Contract",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number of Drivers",
+              "displayName": "Number of Drivers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "End time",
+              "displayName": "End time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Front D.L.",
+              "displayName": "Front D.L.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Back D.L.",
+              "displayName": "Back D.L.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        496,
+        1616
+      ],
+      "id": "f9ccade8-9b90-46f7-bb03-c627368b1252",
+      "name": "Append row in sheet2",
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GLhx4RLAT8rdvdwf",
+          "name": "YOUR_BUSINESS_ACCOUNT"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Signature": {
+      "main": [
+        [
+          {
+            "node": "upload signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy file": {
+      "main": [
+        [
+          {
+            "node": "Update a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a document": {
+      "main": [
+        [
+          {
+            "node": "add signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "add signature": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "to client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "upload signature": {
+      "main": [
+        [
+          {
+            "node": "Copy file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "to client": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tally Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "output Id-s from doc": {
+      "main": [
+        []
+      ]
+    },
+    "Upload a file": {
+      "main": [
+        [
+          {
+            "node": "Front Doc4_1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Upload a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature1": {
+      "main": [
+        [
+          {
+            "node": "upload signature1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy file1": {
+      "main": [
+        [
+          {
+            "node": "Update a document1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "add signature1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "to client1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "upload signature1": {
+      "main": [
+        [
+          {
+            "node": "Signature2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a file1": {
+      "main": [
+        [
+          {
+            "node": "Front Doc4_1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Front Doc4_2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Upload a file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Signature",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Signature1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Signature3_1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Signature4_1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature2": {
+      "main": [
+        [
+          {
+            "node": "upload signature2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "upload signature2": {
+      "main": [
+        [
+          {
+            "node": "Copy file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a document1": {
+      "main": [
+        [
+          {
+            "node": "add signature1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy file2": {
+      "main": [
+        [
+          {
+            "node": "Update a document2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "add signature2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "to client2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Upload a file2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a document2": {
+      "main": [
+        [
+          {
+            "node": "add signature2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature3_1": {
+      "main": [
+        [
+          {
+            "node": "upload signature3_1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "upload signature3_1": {
+      "main": [
+        [
+          {
+            "node": "Signature3_2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "upload signature3_2": {
+      "main": [
+        [
+          {
+            "node": "Signature3_3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature3_3": {
+      "main": [
+        [
+          {
+            "node": "upload signature3_3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "upload signature3_3": {
+      "main": [
+        [
+          {
+            "node": "Copy file2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature3_2": {
+      "main": [
+        [
+          {
+            "node": "upload signature3_2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a file2": {
+      "main": [
+        [
+          {
+            "node": "Front Doc4_1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Front Doc4_2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Front Doc4_3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy file3": {
+      "main": [
+        [
+          {
+            "node": "Update a document3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "add signature3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "to client3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Upload a file3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a document3": {
+      "main": [
+        [
+          {
+            "node": "add signature3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a file3": {
+      "main": [
+        [
+          {
+            "node": "Front Doc4_1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Front Doc4_2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Front Doc4_3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Front Doc4_4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature4_1": {
+      "main": [
+        [
+          {
+            "node": "upload signature4_1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature4_2": {
+      "main": [
+        [
+          {
+            "node": "upload signature4_2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature4_3": {
+      "main": [
+        [
+          {
+            "node": "upload signature4_3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "upload signature4_1": {
+      "main": [
+        [
+          {
+            "node": "Signature4_2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "upload signature4_2": {
+      "main": [
+        [
+          {
+            "node": "Signature4_3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "upload signature4_3": {
+      "main": [
+        [
+          {
+            "node": "Signature4_4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "upload signature4_4": {
+      "main": [
+        [
+          {
+            "node": "Copy file3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature4_4": {
+      "main": [
+        [
+          {
+            "node": "upload signature4_4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Front Doc4_1": {
+      "main": [
+        [
+          {
+            "node": "Upload front licence4_1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload front licence4_1": {
+      "main": [
+        [
+          {
+            "node": "Back Doc4_1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Back Doc4_1": {
+      "main": [
+        [
+          {
+            "node": "Upload back licence4_1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Front Doc4_2": {
+      "main": [
+        [
+          {
+            "node": "Upload front licence4_2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload front licence4_2": {
+      "main": [
+        [
+          {
+            "node": "Back Doc4_2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Back Doc4_2": {
+      "main": [
+        [
+          {
+            "node": "Upload back licence4_2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Front Doc4_3": {
+      "main": [
+        [
+          {
+            "node": "Upload front licence4_3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Back Doc4_3": {
+      "main": [
+        [
+          {
+            "node": "Upload back licence4_3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload back licence4_3": {
+      "main": [
+        []
+      ]
+    },
+    "Front Doc4_4": {
+      "main": [
+        [
+          {
+            "node": "Upload front licence4_4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Back Doc4_4": {
+      "main": [
+        [
+          {
+            "node": "Upload back licence4_4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload front licence4_4": {
+      "main": [
+        [
+          {
+            "node": "Back Doc4_4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload back licence4_4": {
+      "main": [
+        []
+      ]
+    },
+    "Upload front licence4_3": {
+      "main": [
+        [
+          {
+            "node": "Back Doc4_3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload back licence4_1": {
+      "main": [
+        []
+      ]
+    },
+    "to client1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "to client2": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "to client3": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "wN4LMYvAKaencFfA",
+    "timezone": "Atlantic/Canary",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "46fe85ac-830c-4670-bfc2-1de329189f76",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "YOUR_N8N_INSTANCE_ID"
+  },
+  "id": "wDIV5BTRYPAJOLcw",
+  "tags": [
+    {
+      "updatedAt": "2026-08-11T09:53:36.161Z",
+      "createdAt": "2026-08-11T09:53:36.161Z",
+      "id": "l3ZmcieyiqE5VvUo",
+      "name": "Buggy Canarias"
+    }
+  ]
+}
